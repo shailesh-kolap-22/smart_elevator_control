@@ -1,0 +1,108 @@
+erDiagram
+
+    Building {
+        int building_id PK
+        varchar name
+        varchar address
+        varchar city
+        varchar state
+        int total_floors
+        timestamp created_at
+    }
+
+    Floor {
+        int floor_id PK
+        int building_id FK
+        int floor_number
+        varchar floor_label
+        boolean is_accessible
+    }
+
+    ElevatorShaft {
+        int shaft_id PK
+        int building_id FK
+        varchar shaft_label
+        varchar zone
+    }
+
+    Elevator {
+        int elevator_id PK
+        int shaft_id FK
+        varchar elevator_label
+        int capacity_kg
+        decimal max_speed_mps
+        date installed_date
+        boolean is_active
+    }
+
+    ElevatorFloorService {
+        int elevator_id PK
+        int floor_id PK
+        boolean is_default_stop
+    }
+
+    ElevatorStatus {
+        int status_id PK
+        int elevator_id FK
+        int current_floor_id FK
+        varchar status
+        varchar direction
+        varchar door_state
+        timestamp updated_at
+    }
+
+    FloorRequest {
+        int request_id PK
+        int origin_floor_id FK
+        int destination_floor_id FK
+        int building_id FK
+        varchar direction
+        varchar status
+        timestamp requested_at
+    }
+
+    RideAssignment {
+        int assignment_id PK
+        int request_id FK
+        int elevator_id FK
+        varchar status
+        timestamp assigned_at
+        timestamp completed_at
+    }
+
+    RideLog {
+        int ride_log_id PK
+        int assignment_id FK
+        int elevator_id FK
+        int origin_floor_id FK
+        int destination_floor_id FK
+        timestamp started_at
+        timestamp ended_at
+        int duration_seconds
+        int passenger_count
+    }
+
+    MaintenanceRecord {
+        int maintenance_id PK
+        int elevator_id FK
+        varchar maintenance_type
+        text description
+        varchar performed_by
+        varchar status
+        timestamp scheduled_at
+        timestamp started_at
+        timestamp ended_at
+    }
+
+    Building ||--o{ Floor : contains
+    Building ||--o{ ElevatorShaft : contains
+    ElevatorShaft ||--|| Elevator : houses
+    Elevator ||--o{ ElevatorFloorService : serves
+    Floor ||--o{ ElevatorFloorService : served_by
+    Elevator ||--|| ElevatorStatus : tracks
+    Floor ||--o{ FloorRequest : originates
+    FloorRequest ||--o| RideAssignment : assigned_via
+    Elevator ||--o{ RideAssignment : handles
+    RideAssignment ||--o| RideLog : produces
+    Elevator ||--o{ RideLog : completes
+    Elevator ||--o{ MaintenanceRecord : maintains
